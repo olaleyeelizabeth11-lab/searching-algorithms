@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Searching Algorithms — Live Demo</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 40px auto;
+    background: #f7f7f9;
+    color: #222;
+  }
+  h1 { font-size: 22px; }
+  .controls { margin-bottom: 20px; }
+  button {
+    padding: 8px 14px;
+    margin: 4px 6px 4px 0;
+    border: none;
+    border-radius: 6px;
+    background: #2b6cb0;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button:hover { background: #244f88; }
+  .array-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 16px 0;
+  }
+  .cell {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    background: white;
+    font-weight: bold;
+    transition: all 0.2s ease;
+  }
+  .checking { background: #fbd38d; border-color: #dd6b20; }
+  .found { background: #9ae6b4; border-color: #2f855a; }
+  .eliminated { opacity: 0.25; }
+  #log {
+    background: #1a1a1a;
+    color: #a0e0a0;
+    font-family: monospace;
+    padding: 12px;
+    border-radius: 6px;
+    height: 220px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    font-size: 13px;
+  }
+  label { font-size: 14px; }
+  input {
+    padding: 6px;
+    width: 70px;
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Searching Algorithms — Live Demo</h1>
+<p>Sorted array: <code id="arrayDisplay"></code></p>
+
+<div class="array-box" id="arrayBox"></div>
+
+<div class="controls">
+  <label>Search for:
+    <input type="number" id="target" value="42">
+  </label>
+  <br><br>
+  <button onclick="runLinear()">Linear Search</button>
+  <button onclick="runBinary()">Binary Search</button>
+  <button onclick="reset()">Reset</button>
+</div>
+
+<div id="log"></div>
+
+<script>
+  // Sorted sample array (20 values, easy to see on screen)
+  const arr = [2, 5, 8, 12, 16, 23, 29, 34, 38, 42, 47, 51, 56, 60, 65, 70, 74, 79, 83, 90];
+
+  const box = document.getElementById('arrayBox');
+  const log = document.getElementById('log');
+  document.getElementById('arrayDisplay').textContent = arr.join(', ');
+
+  function renderArray() {
+    box.innerHTML = '';
+    arr.forEach((val, i) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.id = 'cell-' + i;
+      cell.textContent = val;
+      box.appendChild(cell);
+    });
+  }
+  renderArray();
+
+  function print(msg) {
+    log.textContent += msg + '\n';
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function reset() {
+    log.textContent = '';
+    renderArray();
+  }
+
+  function mark(i, className) {
+    document.getElementById('cell-' + i).classList.add(className);
+  }
+
+  function getTarget() {
+    return parseInt(document.getElementById('target').value, 10);
+  }
+
+  /* ------------------------------------------------
+     LINEAR SEARCH — step by step with delay so people
+     can watch it happen, not just read the result
+  ------------------------------------------------ */
+  function runLinear() {
+    reset();
+    const target = getTarget();
+    print(`LINEAR SEARCH — looking for ${target}\n`);
+
+    let i = 0;
+    function step() {
+      if (i >= arr.length) {
+        print(`\nNot found. Checked all ${arr.length} elements.`);
+        return;
+      }
+      mark(i, 'checking');
+      print(`Checking index ${i} → value ${arr[i]}`);
+
+      if (arr[i] === target) {
+        mark(i, 'found');
+        print(`\nFOUND at index ${i} after ${i + 1} checks.`);
+        return;
+      }
+
+      document.getElementById('cell-' + i).classList.remove('checking');
+      document.getElementById('cell-' + i).classList.add('eliminated');
+      i++;
+      setTimeout(step, 250);
+    }
+    step();
+  }
+
+  /* ------------------------------------------------
+     BINARY SEARCH — step by step, halving the range
+     and showing low/mid/high each time
+  ------------------------------------------------ */
+  function runBinary() {
+    reset();
+    const target = getTarget();
+    print(`BINARY SEARCH — looking for ${target}\n`);
+
+    let low = 0, high = arr.length - 1, checks = 0;
+
+    function step() {
+      if (low > high) {
+        print(`\nNot found. Search space exhausted after ${checks} checks.`);
+        return;
+      }
+
+      let mid = Math.floor((low + high) / 2);
+      checks++;
+      mark(mid, 'checking');
+      print(`low=${low}, high=${high}, mid=${mid} → value ${arr[mid]}`);
+
+      if (arr[mid] === target) {
+        mark(mid, 'found');
+        print(`\nFOUND at index ${mid} after ${checks} checks.`);
+        return;
+      }
+
+      // eliminate half
+      if (arr[mid] < target) {
+        for (let k = low; k <= mid; k++) document.getElementById('cell-' + k).classList.add('eliminated');
+        print(`${arr[mid]} < ${target} → search right half`);
+        low = mid + 1;
+      } else {
+        for (let k = mid; k <= high; k++) document.getElementById('cell-' + k).classList.add('eliminated');
+        print(`${arr[mid]} > ${target} → search left half`);
+        high = mid - 1;
+      }
+      setTimeout(step, 600);
+    }
+    step();
+  }
+
+</script>
+
+</body>
+</html>
